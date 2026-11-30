@@ -54,11 +54,12 @@ pub async fn on_connect(
     info!(?transport, ?protocol, "Details");
 
     // Add user to the HashMap when socket connects
+    let player_name = format!("anon-{}", socket.id);
     state
         .add_user(
             socket.id.as_str(),
             User {
-                name: format!("anon-{}", socket.id),
+                name: player_name.clone(),
                 position: Point(0, 128),
                 ..Default::default()
             },
@@ -83,8 +84,9 @@ pub async fn on_connect(
                socket: SocketRef,
                Data::<ClientMessage>(message),
                State::<GameState>(state)| {
-            info!(?message, "Received message");
-
+            let Some(content) = normalize_message(&message.content) else {
+                return;
+            };
             let user = state.get_user(socket.id.as_str()).await.unwrap();
 
             // Broadcast the message to all clients
@@ -93,7 +95,7 @@ pub async fn on_connect(
                 &ServerMessage {
                     author_type: MessageAuthorType::User,
                     author_name: Some(user.name),
-                    content: message.content,
+                    content,
                 },
             )
             .await
@@ -127,10 +129,58 @@ pub async fn on_connect(
 
     // Handle disconnects
     socket.on_disconnect(
-        async |socket: SocketRef, reason: DisconnectReason, State(state): State<GameState>| {
+        async |io: SocketIo,
+               socket: SocketRef,
+               reason: DisconnectReason,
+               State(state): State<GameState>| {
             info!(?socket.id, ?reason, "Socket disconnected");
+            let user = state.get_user(socket.id.as_str()).await;
             // Remove user from the HashMap when socket disconnects
             state.remove_user(socket.id.as_str()).await;
+            if let Some(user) = user {
+                io.emit(
+                    "message",
+                    &ServerMessage {
+                        content: format!("{} left the server.", user.name),
+                        ..Default::default()
+                    },
+                )
+                .await
+                .ok();
+            }
         },
     );
+
+    // The joining player already receives a welcome; notify everyone else.
+    socket
+        .broadcast()
+        .emit(
+            "message",
+            &ServerMessage {
+                content: format!("{player_name} joined the server."),
+                ..Default::default()
+            },
+        )
+        .await
+        .ok();
+}
+
+fn normalize_message(content: &str) -> Option<String> {
+    let trimmed = content.trim();
+    if trimmed.is_empty() || content.chars().count() > 100 {
+        return None;
+    }
+    Some(trimmed.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_message;
+    #[test]
+    fn validates_chat_content() {
+        assert_eq!(normalize_message(" hello "), Some("hello".into()));
+        assert_eq!(normalize_message(" \n\t "), None);
+        assert_eq!(normalize_message(&"a".repeat(101)), None);
+        assert_eq!(normalize_message(&"é".repeat(100)), Some("é".repeat(100)));
+    }
 }

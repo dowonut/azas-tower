@@ -1,0 +1,146 @@
+#game:has(> .game-console-panel) {
+  position: relative;
+}
+
+.game-console-panel {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: min(36rem, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: white;
+  font: 24px/1.25 monogram, monospace;
+  pointer-events: none;
+}
+
+.game-console-toggle {
+  align-self: flex-start;
+  pointer-events: auto;
+}
+
+.game-console-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.game-console-history {
+  min-height: 0;
+  max-height: min(32dvh, 18rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 85%);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 25%) transparent;
+}
+
+.game-console-history:empty {
+  display: none;
+}
+
+.game-console-message {
+  margin: 0;
+  padding-block: 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.game-console-author--server {
+  color: tomato;
+}
+
+.game-console-author--user {
+  color: #b3b3b3;
+}
+
+.game-console-status {
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 85%);
+  font-size: 20px;
+}
+
+.game-console-panel[data-connected="false"] .game-console-status {
+  color: #ffd27a;
+}
+
+.game-console-form {
+  display: flex;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.game-console-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #777;
+  border-radius: 3px;
+  background: rgb(26 26 26 / 95%);
+  color: white;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.game-console-panel button {
+  min-height: 44px;
+  border: 1px solid #777;
+  border-radius: 3px;
+  background: rgb(26 26 26 / 95%);
+  color: white;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.game-console-panel button:disabled {
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+.game-console-form input:focus-visible {
+  outline: none;
+}
+
+.game-console-panel [hidden] {
+  display: none;
+}
+
+.game-console-history:hover,
+.game-console-history:focus-within {
+  scrollbar-color: rgb(255 255 255 / 55%) transparent;
+}
+
+.game-console-history::-webkit-scrollbar {
+  width: 6px;
+}
+
+.game-console-history::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.game-console-history::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: rgb(255 255 255 / 25%);
+}
+
+.game-console-history:hover::-webkit-scrollbar-thumb,
+.game-console-history:focus-within::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 55%);
+}
+
+@media (forced-colors: active) {
+  .game-console-history {
+    scrollbar-color: auto;
+  }
+}

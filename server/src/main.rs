@@ -32,7 +32,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Set up socketioxide
 
-    let (layer, io) = SocketIo::builder().req_path("/ws").build_layer();
+    let (layer, io) = SocketIo::builder()
+        .req_path("/ws")
+        .with_state(crate::state::GameState::default())
+        .build_layer();
 
     io.ns("/", on_connect);
 
